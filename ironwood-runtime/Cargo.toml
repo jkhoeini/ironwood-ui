@@ -1,0 +1,14 @@
+[package]
+name = "ironwood-runtime"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Runtime, event dispatch, and platform backend trait for Ironwood"
+
+[dependencies]
+ironwood-core = { path = "../ironwood-core" }
+ironwood-layout = { path = "../ironwood-layout" }
+crossbeam-channel = "0.5"
+
+[dev-dependencies]
+ironwood-backend-mock = { path = "../backends/ironwood-backend-mock" }

@@ -1,0 +1,41 @@
+[package]
+name = "ironwood-backend-macos"
+version = "0.1.0"
+edition = "2024"
+license = "MIT OR Apache-2.0"
+description = "macOS/AppKit platform backend for Ironwood (Swift via C-ABI)"
+build = "build.rs"
+
+[[bin]]
+name = "counter-macos"
+path = "src/bin/counter.rs"
+
+[[bin]]
+name = "calculator-macos"
+path = "src/bin/calculator.rs"
+
+[[bin]]
+name = "todo-macos"
+path = "src/bin/todo.rs"
+
+[[bin]]
+name = "timer-macos"
+path = "src/bin/timer.rs"
+
+[[bin]]
+name = "showcase-macos"
+path = "src/bin/showcase.rs"
+
+[[bin]]
+name = "markdown-notes-macos"
+path = "src/bin/markdown_notes.rs"
+
+[dependencies]
+ironwood = { path = "../../ironwood" }
+ironwood-runtime = { path = "../../ironwood-runtime" }
+example-counter = { path = "../../examples/counter" }
+example-calculator = { path = "../../examples/calculator" }
+example-todo = { path = "../../examples/todo" }
+example-timer = { path = "../../examples/timer" }
+example-showcase = { path = "../../examples/showcase" }
+example-markdown-notes = { path = "../../examples/markdown-notes" }

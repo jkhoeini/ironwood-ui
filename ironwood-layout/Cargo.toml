@@ -1,0 +1,9 @@
+[package]
+name = "ironwood-layout"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Taffy layout integration for Ironwood"
+
+[dependencies]
+taffy = "0.7"

@@ -1,0 +1,8 @@
+[package]
+name = "ironwood-core"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Reactive primitives for the Ironwood UI framework"
+
+[dependencies]

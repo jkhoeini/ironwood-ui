@@ -1,0 +1,214 @@
+#+TITLE: Ironwood UI Framework - Project Roadmap
+#+AUTHOR: Ironwood Team
+#+STARTUP: overview
+
+* Project Definition of Done
+- [ ] All milestone DoDs met
+- [ ] =cargo test --workspace= passes with zero failures
+- [ ] =cargo clippy --workspace= produces zero warnings
+- [ ] =cargo doc --workspace --no-deps= builds without warnings
+- [ ] Counter, Todo, Showcase, Timer, Calculator, Markdown-Notes examples compile and run with mock backend
+- [ ] At least one real platform backend (macOS/Swift) renders all examples
+- [ ] User documentation and tutorials cover all public API
+- [ ] README quickstart example compiles and runs
+- [ ] Performance benchmarks exist and pass baseline thresholds
+
+* Milestone 0: Reactive Core (ironwood-core) — DONE
+** DoD [6/6]
+- [X] Signal<T>, Memo<T>, Effect implemented with automatic dependency tracking
+- [X] Two-phase propagation: mark dirty then execute by topological depth
+- [X] Glitch-free: no observer sees inconsistent intermediate state
+- [X] Circular dependency detection (panic at depth >100)
+- [X] batch() defers effect execution until closure completes
+- [X] Scope-based ownership: dropping a scope disposes all owned signals/effects/child scopes
+
+** Tasks — ALL COMPLETE
+*** DONE M0.1 Runtime globals and core types
+*** DONE M0.2 Signal<T> implementation
+*** DONE M0.3 Dependency tracking via thread-local stack
+*** DONE M0.4 Memo<T> implementation
+*** DONE M0.5 Effect implementation
+*** DONE M0.6 Two-phase propagation (BFS-based)
+*** DONE M0.7 Batch
+*** DONE M0.8 Scope ownership
+*** DONE M0.9 List diffing (LIS-based keyed diff)
+
+* Milestone 1: Platform Backend Trait & Mock Backend (ironwood-runtime) — DONE
+** DoD [5/5]
+- [X] =PlatformBackend= trait with all 16 operations defined
+- [X] =ViewId= newtype with atomic allocator
+- [X] =MockBackend= records all calls for test assertions
+- [X] =App::new(backend).mount(component)= runs a component headlessly
+- [X] All tests pass: =cargo test -p ironwood-runtime -p ironwood-backend-mock=
+
+** Tasks — ALL COMPLETE
+*** DONE M1.1 ViewId newtype + allocator
+*** DONE M1.2 PlatformBackend trait (16 methods)
+*** DONE M1.3 MockBackend with RecordedCall enum
+*** DONE M1.4 Cx context object (signal, memo, effect, batch, text, button, stacks, show, for_each)
+*** DONE M1.5 App entrypoint (mount + run_loop)
+
+* Milestone 2: View System & Layout (ironwood-runtime + ironwood-layout) — DONE
+** DoD [6/6]
+- [X] View primitives: text, button, v_stack, h_stack, spacer, divider, scroll, text_field
+- [X] Dynamic views: show, component, for_each (with keyed diffing)
+- [X] Style API with builder pattern (23 chainable methods)
+- [X] Taffy layout integration with measurement caching
+- [X] Component nesting with scope isolation
+- [X] All tests pass with mock backend
+
+** Tasks — ALL COMPLETE
+*** DONE M2.1 ViewNode and view tree
+*** DONE M2.2 Text and Button views (static + reactive)
+*** DONE M2.3 Stack layouts (v_stack, h_stack)
+*** DONE M2.4 Spacer, Divider, Scroll
+*** DONE M2.5 TextField with two-way binding
+*** DONE M2.6 Dynamic views: show, component
+*** DONE M2.7 for_each with keyed diffing (LIS-based diff, 3-phase reconciliation)
+*** DONE M2.8 Style API (23 builder methods, Color, Val)
+*** DONE M2.9 Taffy layout engine (convert, engine, text measurement cache, frame diffing)
+*** DONE M2.10 Component nesting with scope isolation
+
+* Milestone 3: Public API & Prelude (ironwood crate) — DONE
+** DoD [3/3]
+- [X] =use ironwood::prelude::*= brings all essential types into scope
+- [X] Counter example from README compiles verbatim
+- [X] No internal types leak into public API
+
+** Tasks — ALL COMPLETE
+*** DONE M3.1 Prelude module (re-exports all public types)
+*** DONE M3.2 Re-export cleanup
+
+* Milestone 4: Example Applications — DONE
+** DoD [2/2]
+- [X] All 6 examples compile and run with mock backend
+- [X] Each example has tests and demonstrates distinct capabilities
+
+** Tasks — ALL COMPLETE
+*** DONE M4.1 Counter example (signal, memo, button)
+*** DONE M4.2 Todo example (CRUD list, filter, for_each)
+*** DONE M4.3 Showcase example (all components gallery)
+*** DONE M4.4 Timer example (background thread + channels)
+*** DONE M4.5 Calculator example (grid layout, state machine)
+*** DONE M4.6 Markdown-Notes example (inline parser, live preview, for_each)
+
+* Milestone 5: Quality & Performance Review — IN PROGRESS
+** DoD
+- [ ] Beck quality review: all top coverage gaps addressed
+- [ ] Perf review: hot paths documented, benchmark suite exists
+- [ ] README has performance measurement section
+- [ ] PROJECT.org fully updated with status
+- [ ] Codex independent review passes
+
+** Tasks
+*** DONE M5.1 Expand Beck persona to Quality Engineering Master
+*** DONE M5.2 Add Perf persona (Performance Engineering Expert)
+*** DONE M5.3 Beck quality review of full test suite
+*** DONE M5.4 Perf review of full codebase
+*** DONE M5.5 Apply top review findings (tests, design, perf)
+Applied: O(N) source scan → O(accessed) via tracking lists, O(N²) dedup → HashSet,
+broken memo depth → correct computation from memo source depths,
+memo source cleanup in dispose, 3 Beck coverage gap tests added.
+*** TODO M5.6 Add performance benchmarks (criterion)
+*** DONE M5.7 Update README with performance section
+*** DONE M5.8 Codex independent review of quality + perf changes
+3 parallel review agents (core+layout, runtime+app, macOS backend). 23 total findings.
+Fixed: raw pointer aliasing UB → mem::replace, nested memo tracking clobber → save/restore,
+effect dedup → HashSet, batch panic safety → catch_unwind, handler map cleanup on scope disposal,
+measure_cache eviction on node removal, unowned→weak in Swift, JSON control char escaping, divider layer.
+Deferred: main-thread enforcement (architectural), dynamic layout for show/for_each children.
+
+* Milestone 6: macOS Swift Backend (ironwood-backend-macos)
+** DoD
+- [ ] Swift/AppKit implementation of all 16 PlatformBackend methods via C-ABI
+- [ ] NSApplication lifecycle (create window, run loop, event dispatch)
+- [ ] View creation: NSView subclasses for text, button, stack, scroll, textfield
+- [ ] Layout: set_frame drives NSView frame updates
+- [ ] Events: button clicks, text changes routed back to Rust via callback
+- [ ] All 6 examples render in a real macOS window
+- [ ] Build via =just build-macos= (Swift compilation + Rust linking)
+- [ ] Codex independent review passes
+
+** Tasks
+*** DONE M6.1 C-ABI FFI bridge design [4/4]
+- [X] Define C function signatures matching PlatformBackend trait (16 functions)
+- [X] Define callback type for events (C function pointer)
+- [X] Create =ironwood-backend-macos/= crate with =build.rs= for Swift compilation
+- [X] Wire swiftc to compile Swift sources and link into Rust binary
+
+*** DONE M6.2 NSApplication lifecycle [3/3]
+- [X] Swift: =IronwoodBackend= class managing NSApplication
+- [X] =run_loop()= enters NSApplication.run(), =stop_loop()= calls stop + wake event
+- [X] =wake_main_thread()= dispatches to main queue
+
+*** DONE M6.3 Window management [3/3]
+- [X] =set_window_prop()= sets title, width, height
+- [X] NSWindow with FlippedView content view (top-left origin)
+- [X] WindowDelegate handles close → stop_loop
+
+*** DONE M6.4 View creation + removal [4/4]
+- [X] =create_view(id, tag)= creates appropriate NSView subclass per tag
+- [X] Tag mapping: "text"→NSTextField(label), "button"→NSButton, "v_stack"/"h_stack"→FlippedView, "scroll"→NSScrollView+FlippedView documentView, "textfield"→NSTextField(editable), "spacer"/"divider"→NSView/FlippedView
+- [X] =remove_view(id)= removes from superview and cleans up helpers
+- [X] View registry: Swift Dictionary<UInt64, NSView>
+
+*** DONE M6.5 Properties and styling [3/3]
+- [X] =set_prop(id, key, value)= dispatches per key: text, title, placeholder, font_size, font_weight, font_family, background_color, text_color, enabled, opacity, corner_radius, border_color, border_width
+- [X] Color props set layer.backgroundColor via nsColor(from: UInt32)
+- [X] Font size/weight/family props use NSFont.systemFont or named font
+
+*** DONE M6.6 Child management [3/3]
+- [X] =insert_child(parent, child, index)= adds subview at index using positioned:relativeTo:
+- [X] =remove_child(parent, child)= removes from superview
+- [X] =move_child(parent, child, new_index)= remove + re-insert
+Scroll views route children to documentView automatically.
+
+*** DONE M6.7 Layout integration [3/3]
+- [X] =set_frame(id, x, y, w, h)= sets NSView.frame (FlippedView eliminates y-flip)
+- [X] =set_content_size(id, w, h)= sets scroll documentView frame
+- [X] =measure_text(text, family, size, weight, max_width)= uses NSAttributedString.boundingRect
+
+*** DONE M6.8 Event routing [3/3]
+- [X] =set_event_callback(callback)= stores C function pointer + context
+- [X] ButtonTarget class → target/action → fireEvent(viewId, "click")
+- [X] TextFieldDelegate → controlTextDidChange → fireEvent(viewId, "text_change", text)
+Events serialized as JSON strings across FFI boundary.
+
+*** DONE M6.9 First responder [1/1]
+- [X] =make_first_responder(id)= calls window.makeFirstResponder
+
+*** DONE M6.10 Build system integration [3/3]
+- [X] =build.rs= compiles Swift via swiftc, creates static library, links AppKit/Foundation
+- [X] Justfile recipe: =just build-macos= builds full app
+- [X] Justfile recipe: =just run-example-macos counter= runs with real backend
+=just build-macos= succeeds, produces counter-macos binary.
+
+*** DONE M6.11 Integration testing [3/3]
+- [X] Counter example runs with real window, click works
+- [X] Todo example renders list, add/remove works
+- [X] All 6 examples launch without crash
+Each example refactored to lib.rs + main.rs, macOS bin targets added.
+=just smoke-test-macos= verifies all 6 launch without crash.
+
+*** DONE M6.12 Codex independent review [2/2]
+- [X] Full code review of Swift code and FFI bridge
+- [X] Review of memory safety at FFI boundary (no leaks, no dangling pointers)
+10 findings: unowned→weak (fixed), JSON escape (fixed), divider layer (fixed),
+insertChild ordering (deferred), Send+Sync (deferred), main-thread enforcement (deferred).
+- DoD: critical and high findings addressed
+
+* Dependency Graph
+
+#+BEGIN_SRC text
+M0 (Reactive Core) .............. DONE
+ +-- M1 (Backend Trait + Mock) ... DONE
+      +-- M2 (View System) ...... DONE
+           +-- M3 (Public API) .. DONE
+                +-- M4 (Examples) DONE
+                +-- M5 (Quality + Perf) IN PROGRESS (M5.6 remains)
+                     +-- M6 (macOS Swift Backend) DONE
+#+END_SRC
+
+Critical path: M0 -> M1 -> M2 -> M3 -> M4 -> M5 -> M6
+99 tests passing across workspace as of M5.8/M6.12
+macOS backend compiles and links (Rust + Swift) via =just build-macos=

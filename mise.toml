@@ -1,0 +1,7 @@
+[tools]
+rust = "beta"
+just = "latest"
+
+[env]
+RUSTUP_HOME = "{{env.HOME}}/src/dotfiles/home_links/.local/share/rustup"
+CARGO_HOME = "{{env.HOME}}/src/dotfiles/home_links/.local/share/cargo"
