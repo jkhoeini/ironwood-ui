@@ -115,56 +115,63 @@ pub fn parse_markdown(text: &str) -> Vec<Block> {
     blocks
 }
 
+fn render_spans(cx: &Cx, spans: &[Span]) -> Vec<ViewNode> {
+    spans.iter().map(|span| match span {
+        Span::Plain(t) => cx.text(t.as_str()),
+        Span::Bold(t) => cx.text(t.as_str()).styled(|s| s.font_weight(700)),
+        Span::Code(t) => cx.text(t.as_str()).styled(|s| s.font_family("monospace").font_size(12.0)),
+    }).collect()
+}
+
+fn render_block(cx: &Cx, block: &Block) -> ViewNode {
+    match block {
+        Block::Heading(1, text) => cx.text(text.as_str())
+            .styled(|s| s.font_size(24.0).font_weight(700)),
+        Block::Heading(2, text) => cx.text(text.as_str())
+            .styled(|s| s.font_size(20.0).font_weight(700)),
+        Block::Heading(_, text) => cx.text(text.as_str())
+            .styled(|s| s.font_size(16.0).font_weight(600)),
+        Block::Paragraph(spans) => {
+            let nodes = render_spans(cx, spans);
+            if nodes.len() == 1 {
+                nodes.into_iter().next().unwrap()
+            } else {
+                cx.h_stack(nodes).styled(|s| s.gap(0.0))
+            }
+        }
+        Block::ListItem(spans) => {
+            let mut nodes = vec![cx.text("\u{2022} ")];
+            nodes.extend(render_spans(cx, spans));
+            cx.h_stack(nodes).styled(|s| s.gap(0.0))
+        }
+        Block::CodeBlock(code) => cx.text(code.as_str())
+            .styled(|s| s.font_family("monospace").font_size(12.0).opacity(0.8)),
+    }
+}
+
 pub fn note_editor(cx: &Cx, note: &Note) -> ViewNode {
     let title = cx.signal(note.title.clone());
     let body = cx.signal(note.body.clone());
 
     let preview_blocks = cx.memo({
-        let body = body;
         move || parse_markdown(&body.get())
-    });
-
-    let preview_text = cx.memo(move || {
-        let blocks = preview_blocks.get();
-        let mut out = String::new();
-        for block in &blocks {
-            match block {
-                Block::Heading(level, text) => {
-                    for _ in 0..*level {
-                        out.push('#');
-                    }
-                    out.push(' ');
-                    out.push_str(text);
-                    out.push('\n');
-                }
-                Block::Paragraph(spans) | Block::ListItem(spans) => {
-                    if matches!(block, Block::ListItem(_)) {
-                        out.push_str("\u{2022} ");
-                    }
-                    for span in spans {
-                        match span {
-                            Span::Plain(t) | Span::Bold(t) | Span::Code(t) => out.push_str(t),
-                        }
-                    }
-                    out.push('\n');
-                }
-                Block::CodeBlock(code) => {
-                    out.push_str("\u{2503} ");
-                    out.push_str(code);
-                    out.push('\n');
-                }
-            }
-        }
-        out
     });
 
     cx.v_stack(vec![
         cx.text(format!("Note #{}", note.id))
             .styled(|s| s.font_size(12.0).font_weight(600).opacity(0.5)),
         cx.text_field(title, "Title"),
-        cx.text_field(body, "Write markdown..."),
+        cx.text_area(body, "Write markdown..."),
         cx.text("Preview").styled(|s| s.font_size(11.0).font_weight(500).opacity(0.4)),
-        cx.text(preview_text).styled(|s| s.font_size(13.0)),
+        cx.for_each(
+            move || {
+                preview_blocks.get().into_iter().enumerate()
+                    .map(|(i, b)| (i as u32, b))
+                    .collect::<Vec<_>>()
+            },
+            |(i, b)| format!("{i}:{b:?}"),
+            |cx, (_, block)| render_block(cx, block),
+        ).styled(|s| s.gap(4.0)),
         cx.divider(),
     ]).styled(|s| s.gap(6.0))
 }
@@ -194,7 +201,7 @@ pub fn app(cx: &Cx) -> ViewNode {
         cx.for_each(
             move || notes.get(),
             |n| n.id,
-            |cx, note| note_editor(cx, note),
+            note_editor,
         ).styled(|s| s.gap(8.0)),
     ]).styled(|s| s.padding(20.0).padding_top(48.0).gap(12.0).flex_grow(1.0))
 }

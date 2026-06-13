@@ -41,7 +41,7 @@ impl Scope {
     }
 
     pub fn take_child(&mut self) -> Scope {
-        self.children.pop().unwrap_or_else(Scope::new)
+        self.children.pop().unwrap_or_default()
     }
 
     pub fn add_child(&mut self, child: Scope) {

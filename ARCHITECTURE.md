@@ -25,7 +25,7 @@ a C-ABI vtable.
 │  │          │ │          │ │                  │ │
 │  │ Signal   │ │ ViewNode │ │ Style → Geometry │ │
 │  │ Memo     │ │ Scope    │ │ MeasureFunc CB   │ │
-│  │ Effect   │ │ dyn_view │ │                  │ │
+│  │ Effect   │ │ show     │ │                  │ │
 │  │ Batch    │ │ for_each │ │                  │ │
 │  └──────────┘ └──────────┘ └──────────────────┘ │
 │                                                  │
@@ -62,20 +62,20 @@ a C-ABI vtable.
 
 ```
 ironwood/              # Cargo workspace root
-├── ironwood/          # Main crate (pub API, re-exports)
+├── ironwood/          # Main crate (pub API, re-exports, prelude)
 ├── ironwood-core/     # Reactive primitives (Signal, Memo, Effect)
-├── ironwood-runtime/  # App, event dispatch, mount, backend trait
-├── ironwood-layout/   # Taffy integration, measurement cache
-├── ironwood-macros/   # (future) derive macros, component macros
+├── ironwood-runtime/  # App, Cx, event dispatch, mount, backend trait
+├── ironwood-layout/   # Taffy integration, Style, Color, Val, measurement cache
 ├── backends/
 │   ├── ironwood-backend-macos/   # Swift/AppKit
 │   └── ironwood-backend-mock/    # Pure Rust, for testing
 └── examples/
-    ├── counter/       # Minimal: label + button
-    ├── todo/          # CRUD list app
-    ├── showcase/      # All components gallery
-    ├── timer/         # Async background updates
-    └── calculator/    # Nested state, grid layout
+    ├── counter/         # Minimal: signal, memo, button
+    ├── todo/            # CRUD list: for_each, icon_button, scroll
+    ├── showcase/        # All components gallery (typography, inputs, stacks)
+    ├── timer/           # Background thread → main thread via interval
+    ├── calculator/      # Nested state, grid layout
+    └── markdown-notes/  # Markdown parser, live preview, text_area
 ```
 
 ## Data Flow

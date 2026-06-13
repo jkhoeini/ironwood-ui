@@ -21,6 +21,7 @@ pub enum RecordedCall {
     StopLoop,
     WakeMainThread,
     Destroy,
+    AnimateProp { id: ViewId, key: String, value: String, duration_ms: u32, easing: String },
 }
 
 pub struct MockBackend {
@@ -173,6 +174,23 @@ impl PlatformBackend for MockBackend {
 
     fn wake_main_thread(&self) {
         self.calls.borrow_mut().push(RecordedCall::WakeMainThread);
+    }
+
+    fn animate_prop(
+        &self,
+        id: ViewId,
+        key: &str,
+        value: PropValue,
+        duration_ms: u32,
+        easing: &str,
+    ) {
+        self.calls.borrow_mut().push(RecordedCall::AnimateProp {
+            id,
+            key: key.to_string(),
+            value: value.to_string(),
+            duration_ms,
+            easing: easing.to_string(),
+        });
     }
 
     fn destroy(&self) {

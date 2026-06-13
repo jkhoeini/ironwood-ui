@@ -1,4 +1,5 @@
 use std::cell::RefCell;
+use std::collections::HashMap;
 use std::rc::Rc;
 
 use ironwood_core::scope::Scope;
@@ -6,9 +7,11 @@ use ironwood_layout::engine::{LayoutEngine, TextContext};
 use ironwood_layout::val::Val;
 
 use crate::backend::{PlatformBackend, PropValue};
-use crate::cx::{ClickHandlers, Cx, ScrollViews, SharedLayout, TextChangeHandlers, TimerCallbacks, TimerTicks};
+use crate::cx::{ClickHandlers, CurrentFocus, Cx, FocusableViews, KeyHandlers, ScrollViews, SharedLayout, TextChangeHandlers, TimerCallbacks, TimerTicks, ValueChangeHandlers};
 use crate::view_id::ViewId;
 use crate::view_node::ViewNode;
+
+type ParentMap = Rc<RefCell<HashMap<u64, u64>>>;
 
 pub struct App {
     backend: Rc<dyn PlatformBackend>,
@@ -32,12 +35,22 @@ impl App {
         let root_node = builder(&cx);
         let click_handlers = cx.click_handlers.clone();
         let text_change_handlers = cx.text_change_handlers.clone();
+        let value_change_handlers = cx.value_change_handlers.clone();
         let timer_callbacks = cx.timer_callbacks.clone();
         let timer_ticks = cx.timer_ticks.clone();
         let scroll_views = cx.scroll_views.clone();
+        let focusable_views = cx.focusable_views.clone();
+        let current_focus = cx.current_focus.clone();
+        let key_handlers = cx.key_handlers.clone();
         let scope = cx.scope.into_inner();
 
         self.backend.insert_child(root_id, root_node.id, 0);
+
+        let parent_map: ParentMap = {
+            let mut map = HashMap::new();
+            build_parent_map(&root_node, &mut map);
+            Rc::new(RefCell::new(map))
+        };
 
         apply_visual_style(&root_node, &*self.backend);
 
@@ -69,25 +82,84 @@ impl App {
         let backend_for_events = self.backend.clone();
         let ch = click_handlers.clone();
         let th = text_change_handlers.clone();
+        let vh = value_change_handlers.clone();
         let tc = timer_callbacks.clone();
         let tt = timer_ticks.clone();
         let sv = scroll_views.clone();
+        let fv = focusable_views.clone();
+        let cf = current_focus.clone();
+        let kh = key_handlers.clone();
+        let pm = parent_map.clone();
         self.backend.set_event_callback(Box::new(move |json| {
             drain_timer_ticks(&tc, &tt);
 
             if let Some(event) = parse_event(json) {
                 match event.event_type.as_str() {
                     "click" => {
-                        let handler = ch.borrow().get(&event.view_id).cloned();
-                        if let Some(handler) = handler {
-                            handler();
+                        let handlers = ch.borrow();
+                        let parents = pm.borrow();
+                        let mut id = event.view_id;
+                        loop {
+                            if let Some(handler) = handlers.get(&id) {
+                                let h = handler.clone();
+                                drop(handlers);
+                                drop(parents);
+                                h();
+                                break;
+                            }
+                            if let Some(&parent) = parents.get(&id) {
+                                id = parent;
+                            } else {
+                                break;
+                            }
                         }
                     }
                     "text_change" => {
                         let signal = th.borrow().get(&event.view_id).copied();
-                        if let Some(signal) = signal {
-                            if let Some(text) = event.value {
+                        if let Some(signal) = signal
+                            && let Some(text) = event.value {
                                 signal.set(text);
+                            }
+                    }
+                    "value_change" => {
+                        let handler = vh.borrow().get(&event.view_id).cloned();
+                        if let Some(handler) = handler
+                            && let Some(ref text) = event.value
+                            && let Ok(v) = text.parse::<f64>() {
+                                handler(v);
+                            }
+                    }
+                    "key_down" => {
+                        let key_name = extract_string(json, "\"key\":\"").unwrap_or_default();
+                        let modifiers = extract_string(json, "\"modifiers\":\"").unwrap_or_default();
+
+                        let key_str = normalize_key_shortcut(&modifiers, &key_name);
+
+                        let handler = kh.borrow().get(&key_str).cloned();
+                        if let Some(handler) = handler {
+                            handler();
+                        } else if key_name.eq_ignore_ascii_case("tab") {
+                            let views = fv.borrow();
+                            if !views.is_empty() {
+                                let mut focus = cf.borrow_mut();
+                                let backward = modifiers.to_lowercase().split('+').any(|m| m == "shift");
+                                let len = views.len();
+                                let next = match *focus {
+                                    Some(idx) => {
+                                        let clamped = idx.min(len.saturating_sub(1));
+                                        if backward {
+                                            if clamped == 0 { len - 1 } else { clamped - 1 }
+                                        } else {
+                                            (clamped + 1) % len
+                                        }
+                                    }
+                                    None => {
+                                        if backward { len - 1 } else { 0 }
+                                    }
+                                };
+                                let view_id = views[next];
+                                *focus = Some(next);
+                                backend_for_events.make_first_responder(ViewId(view_id));
                             }
                         }
                     }
@@ -119,9 +191,14 @@ impl App {
             _layout: layout,
             _click_handlers: click_handlers,
             _text_change_handlers: text_change_handlers,
+            _value_change_handlers: value_change_handlers,
             _timer_callbacks: timer_callbacks,
             _timer_ticks: timer_ticks,
             _scroll_views: scroll_views,
+            _focusable_views: focusable_views,
+            _current_focus: current_focus,
+            _key_handlers: key_handlers,
+            _parent_map: parent_map,
         }
     }
 
@@ -143,16 +220,22 @@ fn compute_and_apply_layout(
     let measure = move |text: &str, family: &str, size: f32, weight: u16, max_w: f32| {
         b.measure_text(text, family, size, weight, max_w)
     };
-    let mut l = layout.borrow_mut();
-    l.compute(root_view_id, width, height, &measure);
-    let frames = l.collect_changed_frames(root_view_id);
+    let (frames, content_sizes) = {
+        let mut l = layout.borrow_mut();
+        l.compute(root_view_id, width, height, &measure);
+        let frames = l.collect_changed_frames(root_view_id);
+        let content_sizes: Vec<(u64, f32, f32)> = scroll_views
+            .borrow()
+            .iter()
+            .filter_map(|&sv_id| l.content_size(sv_id).map(|(w, h)| (sv_id, w, h)))
+            .collect();
+        (frames, content_sizes)
+    };
     for (view_id, frame) in &frames {
         backend.set_frame(ViewId(*view_id), frame.x, frame.y, frame.w, frame.h);
     }
-    for &sv_id in scroll_views.borrow().iter() {
-        if let Some((w, h)) = l.content_size(sv_id) {
-            backend.set_content_size(ViewId(sv_id), w, h);
-        }
+    for (sv_id, w, h) in &content_sizes {
+        backend.set_content_size(ViewId(*sv_id), *w, *h);
     }
 }
 
@@ -169,6 +252,18 @@ fn apply_visual_style(node: &ViewNode, backend: &dyn PlatformBackend) {
     }
     if let Some(weight) = style.font_weight {
         backend.set_prop(node.id, "font_weight", PropValue::F64(weight as f64));
+    }
+    if style.italic {
+        backend.set_prop(node.id, "italic", PropValue::Bool(true));
+    }
+    if let Some(ref family) = style.font_family {
+        backend.set_prop(node.id, "font_family", PropValue::String(family.clone()));
+    }
+    if style.underline {
+        backend.set_prop(node.id, "underline", PropValue::Bool(true));
+    }
+    if style.strikethrough {
+        backend.set_prop(node.id, "strikethrough", PropValue::Bool(true));
     }
     if style.border_radius > 0.0 {
         backend.set_prop(node.id, "corner_radius", PropValue::F64(style.border_radius as f64));
@@ -295,9 +390,32 @@ pub struct MountedApp {
     _layout: SharedLayout,
     _click_handlers: ClickHandlers,
     _text_change_handlers: TextChangeHandlers,
+    _value_change_handlers: ValueChangeHandlers,
     _timer_callbacks: TimerCallbacks,
     _timer_ticks: TimerTicks,
     _scroll_views: ScrollViews,
+    _focusable_views: FocusableViews,
+    _current_focus: CurrentFocus,
+    _key_handlers: KeyHandlers,
+    _parent_map: ParentMap,
+}
+
+pub(crate) fn normalize_key_shortcut(modifiers: &str, key: &str) -> String {
+    if modifiers.is_empty() {
+        return key.to_lowercase();
+    }
+    let mods_lower = modifiers.to_lowercase();
+    let mut parts: Vec<&str> = mods_lower.split('+').collect();
+    parts.sort_unstable();
+    let key_lower = key.to_lowercase();
+    format!("{}+{}", parts.join("+"), key_lower)
+}
+
+fn build_parent_map(node: &ViewNode, map: &mut HashMap<u64, u64>) {
+    for child in &node.children {
+        map.insert(child.id.0, node.id.0);
+        build_parent_map(child, map);
+    }
 }
 
 fn drain_timer_ticks(callbacks: &TimerCallbacks, ticks: &TimerTicks) {

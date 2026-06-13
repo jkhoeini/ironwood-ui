@@ -26,6 +26,10 @@ pub struct Style {
     pub color: Option<Color>,
     pub font_size: Option<f32>,
     pub font_weight: Option<u16>,
+    pub italic: bool,
+    pub underline: bool,
+    pub strikethrough: bool,
+    pub font_family: Option<String>,
     pub border_radius: f32,
     pub border_width: f32,
     pub border_color: Option<Color>,
@@ -94,6 +98,10 @@ impl Style {
             color: None,
             font_size: None,
             font_weight: None,
+            italic: false,
+            underline: false,
+            strikethrough: false,
+            font_family: None,
             border_radius: 0.0,
             border_width: 0.0,
             border_color: None,
@@ -126,6 +134,10 @@ impl Style {
     pub fn color(mut self, v: Color) -> Self { self.color = Some(v); self }
     pub fn font_size(mut self, v: f32) -> Self { self.font_size = Some(v); self }
     pub fn font_weight(mut self, v: u16) -> Self { self.font_weight = Some(v); self }
+    pub fn italic(mut self) -> Self { self.italic = true; self }
+    pub fn underline(mut self) -> Self { self.underline = true; self }
+    pub fn strikethrough(mut self) -> Self { self.strikethrough = true; self }
+    pub fn font_family(mut self, v: impl Into<String>) -> Self { self.font_family = Some(v.into()); self }
     pub fn border_radius(mut self, v: f32) -> Self { self.border_radius = v; self }
     pub fn border_width(mut self, v: f32) -> Self { self.border_width = v; self }
     pub fn border_color(mut self, v: Color) -> Self { self.border_color = Some(v); self }

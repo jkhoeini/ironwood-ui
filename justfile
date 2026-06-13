@@ -82,7 +82,7 @@ run-example-macos name:
 
 # Launch all macOS examples sequentially (3s each) to smoke-test
 smoke-test-macos:
-    @for name in counter calculator todo timer showcase markdown-notes; do \
+    @for name in counter calculator todo timer showcase markdown-notes settings; do \
         echo "=== $name ===" && \
         timeout 3 cargo run --manifest-path backends/ironwood-backend-macos/Cargo.toml --bin $name-macos 2>&1 || true; \
     done

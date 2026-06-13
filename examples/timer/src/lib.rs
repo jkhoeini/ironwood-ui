@@ -15,11 +15,10 @@ pub fn timer(cx: &Cx) -> ViewNode {
     });
 
     cx.interval(Duration::from_millis(50), move || {
-        if running.get() {
-            if let Some(t0) = start_time.get() {
+        if running.get()
+            && let Some(t0) = start_time.get() {
                 elapsed_ms.set(offset_ms.get() + t0.elapsed().as_millis() as u64);
             }
-        }
     });
 
     let start = move || {

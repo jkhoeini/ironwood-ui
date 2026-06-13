@@ -6,3 +6,14 @@ license.workspace = true
 description = "Reactive primitives for the Ironwood UI framework"
 
 [dependencies]
+
+[dev-dependencies]
+criterion = { version = "0.5", features = ["html_reports"] }
+
+[[bench]]
+name = "reactivity"
+harness = false
+
+[[bench]]
+name = "diff"
+harness = false

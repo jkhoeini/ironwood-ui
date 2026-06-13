@@ -216,6 +216,29 @@ impl PlatformBackend for MacOSBackend {
         Some(Arc::new(move || wf.call()))
     }
 
+    fn animate_prop(
+        &self,
+        id: ViewId,
+        key: &str,
+        value: PropValue,
+        duration_ms: u32,
+        easing: &str,
+    ) {
+        let key_c = to_c_string(key);
+        let easing_c = to_c_string(easing);
+        let (val_c, _keep) = self.prop_to_c(&value);
+        unsafe {
+            (self.vtable.animate_prop)(
+                self.vtable.ctx,
+                id.0,
+                key_c.as_ptr(),
+                val_c,
+                duration_ms,
+                easing_c.as_ptr(),
+            )
+        };
+    }
+
     fn destroy(&self) {
         // No-op: Drop calls vtable.destroy to prevent double-free
     }

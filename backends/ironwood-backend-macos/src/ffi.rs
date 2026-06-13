@@ -71,6 +71,14 @@ pub struct IWBackendVTable {
     pub stop_loop: unsafe extern "C" fn(ctx: *mut c_void),
     pub wake_main_thread: unsafe extern "C" fn(ctx: *mut c_void),
     pub destroy: unsafe extern "C" fn(ctx: *mut c_void),
+    pub animate_prop: unsafe extern "C" fn(
+        ctx: *mut c_void,
+        id: u64,
+        key: *const c_char,
+        value: IWPropValue,
+        duration_ms: u32,
+        easing: *const c_char,
+    ),
 }
 
 unsafe impl Send for IWBackendVTable {}
@@ -80,6 +88,8 @@ pub(crate) fn to_c_string(s: &str) -> CString {
     CString::new(s).unwrap_or_else(|_| CString::new("").unwrap())
 }
 
+/// # Safety
+/// `ptr` must be a valid, null-terminated C string or null.
 pub unsafe fn from_c_str<'a>(ptr: *const c_char) -> &'a str {
     if ptr.is_null() {
         ""

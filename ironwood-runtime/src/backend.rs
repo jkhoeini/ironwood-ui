@@ -48,6 +48,15 @@ pub trait PlatformBackend {
     fn run_loop(&self);
     fn stop_loop(&self);
     fn wake_main_thread(&self);
+    fn animate_prop(
+        &self,
+        _id: ViewId,
+        _key: &str,
+        _value: PropValue,
+        _duration_ms: u32,
+        _easing: &str,
+    ) {
+    }
     fn wake_sender(&self) -> Option<Arc<dyn Fn() + Send + Sync>> { None }
     fn window_size(&self) -> (f32, f32) { (800.0, 600.0) }
     fn update_window_size(&self, _w: f32, _h: f32) {}

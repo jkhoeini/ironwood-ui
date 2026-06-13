@@ -11,20 +11,46 @@ swappable backend library implementing a C-ABI vtable.
 ```rust
 use ironwood::prelude::*;
 
-fn main() {
-    ironwood::run(counter);
-}
-
+// Define your view as a function that takes &Cx and returns ViewNode.
 fn counter(cx: &Cx) -> ViewNode {
-    let count = cx.signal(0);
-    let label = cx.memo(|| format!("Count: {}", count.get()));
+    let count = cx.signal(0i32);
+    let label = cx.memo(move || format!("{}", count.get()));
 
-    cx.v_stack([
-        cx.text(label),
-        cx.button("Increment", move || count.update(|n| n + 1)),
-        cx.button("Reset", move || count.set(0)),
-    ])
+    cx.v_stack(vec![
+        cx.text("Counter")
+            .styled(|s| s.font_size(20.0).font_weight(600)),
+        cx.text(label)
+            .styled(|s| s.font_size(48.0).font_weight(700)),
+        cx.h_stack(vec![
+            cx.button("Increment", move || count.update(|n| n + 1)),
+            cx.button("Reset", move || count.set(0)),
+        ]).styled(|s| s.gap(8.0)),
+    ]).styled(|s| s.padding(20.0).gap(16.0))
 }
+```
+
+To run the app, create a platform backend and call `App::new(backend).mount_and_run`:
+
+```rust
+use ironwood::prelude::*;
+use ironwood_backend_macos::{MacOSBackend, ffi};
+
+fn main() {
+    let vtable = unsafe { ffi::iw_swift_create_backend() };
+    let backend = MacOSBackend::new(vtable);
+    App::new(backend).mount_and_run(counter);
+}
+```
+
+For tests, use the mock backend instead:
+
+```rust
+use ironwood::prelude::*;
+use ironwood_backend_mock::MockBackend;
+use std::rc::Rc;
+
+let backend = Rc::new(MockBackend::new());
+let app = App::from_rc(backend.clone()).mount(counter);
 ```
 
 ## Features
@@ -36,6 +62,80 @@ fn counter(cx: &Cx) -> ViewNode {
 - **Taffy layout** — Flexbox in Rust. Deterministic, fast, cross-platform.
 - **Testable** — Mock backend records all calls. Test your UI logic without a window.
 - **Small** — ~2500 lines of framework code. No JS runtime, no embedded frameworks.
+
+## API Reference
+
+### View Primitives
+
+All view constructors are methods on `Cx`. They return `ViewNode`, which supports `.styled(|s| ...)` for styling.
+
+| Constructor | Signature | Description |
+|-------------|-----------|-------------|
+| `text` | `cx.text(label)` | Static or reactive text. Accepts `&str`, `String`, `Signal<String>`, or `Memo<String>`. |
+| `button` | `cx.button("Label", \|\| { ... })` | Text button with click handler. |
+| `icon_button` | `cx.icon_button("sf.symbol", \|\| { ... })` | Button displaying an SF Symbol instead of text. |
+| `icon` | `cx.icon("sf.symbol")` | SF Symbol icon (macOS system icons). |
+| `text_field` | `cx.text_field(signal, "placeholder")` | Single-line text input. Takes a `Signal<String>` for two-way binding. |
+| `text_area` | `cx.text_area(signal, "placeholder")` | Multi-line text input. Takes a `Signal<String>` for two-way binding. |
+| `v_stack` | `cx.v_stack(vec![...])` | Vertical stack (column). Default gap: 8px. |
+| `h_stack` | `cx.h_stack(vec![...])` | Horizontal stack (row). Default gap: 8px. |
+| `scroll` | `cx.scroll(child)` | Scrollable container wrapping a single child. |
+| `spacer` | `cx.spacer()` | Flexible space (`flex_grow: 1`). Push siblings apart. |
+| `divider` | `cx.divider()` | 1px horizontal line. |
+
+### Dynamic Views
+
+| Constructor | Signature | Description |
+|-------------|-----------|-------------|
+| `show` | `cx.show(\|\| condition(), \|cx\| view)` | Conditional rendering. Mounts/unmounts based on a reactive condition. |
+| `for_each` | `cx.for_each(\|\| items(), \|item\| key, \|cx, item\| view)` | Keyed list rendering with LIS-based minimal diffing. |
+| `component` | `cx.component(\|cx\| view)` | Nested scope. Child effects are cleaned up when the parent scope drops. |
+
+### Reactivity
+
+| Primitive | Signature | Description |
+|-----------|-----------|-------------|
+| `signal` | `cx.signal(initial_value)` | Reactive state. Returns `Signal<T>`. |
+| `memo` | `cx.memo(move \|\| computed_value)` | Derived computation. Only re-runs when dependencies change. Returns `Memo<T>`. |
+| `effect` | `cx.effect(move \|\| { ... })` | Side effect that re-runs when dependencies change. |
+| `batch` | `cx.batch(\|\| { ... })` | Batch multiple signal updates; effects fire once at the end. |
+| `interval` | `cx.interval(Duration, move \|\| { ... })` | Repeating timer on a background thread, callback runs on main thread. |
+
+**Signal methods:** `signal.get()`, `signal.set(value)`, `signal.update(|v| v + 1)`, `signal.update_mut(|v| v.push(x))`.
+
+### Styling
+
+All views support `.styled(|s| ...)` which takes and returns a `Style` builder:
+
+```rust
+cx.text("Hello")
+    .styled(|s| s.font_size(16.0).font_weight(600).color(Color::hex("#e0e0e0")))
+```
+
+**Layout:** `padding(f32)`, `padding_top`, `padding_right`, `padding_bottom`, `padding_left`, `padding_horizontal`, `padding_vertical`, `margin(f32)`, `gap(f32)`, `width(Val)`, `height(Val)`, `min_width(Val)`, `min_height(Val)`, `max_width(Val)`, `max_height(Val)`, `flex_grow(f32)`, `flex_shrink(f32)`, `flex_basis(Val)`, `align_items(Align)`, `justify_content(Justify)`, `align_self(AlignSelf)`
+
+**Typography:** `font_size(f32)`, `font_weight(u16)`, `font_family("monospace")`, `italic()`, `underline()`, `strikethrough()`
+
+**Visual:** `background(Color)`, `color(Color)`, `opacity(f32)`, `border_radius(f32)`, `border_width(f32)`, `border_color(Color)`
+
+### Enums
+
+| Enum | Variants |
+|------|----------|
+| `Val` | `Auto`, `Px(f32)`, `Percent(f32)` |
+| `Align` | `Stretch` (default), `Start`, `Center`, `End` |
+| `Justify` | `Start` (default), `Center`, `End`, `SpaceBetween`, `SpaceAround`, `SpaceEvenly` |
+| `AlignSelf` | `Auto` (default), `Start`, `Center`, `End`, `Stretch` |
+
+### Color
+
+```rust
+Color::hex("#1a1a2e")        // 6-digit hex
+Color::hex("#0000ff80")      // 8-digit hex (with alpha)
+Color::rgb(255, 0, 0)        // RGB
+Color::rgba(0, 0, 0, 128)    // RGBA
+Color::WHITE                 // Named constants: WHITE, BLACK, RED, GREEN, BLUE, TRANSPARENT
+```
 
 ## Architecture
 
@@ -52,12 +152,12 @@ Your App (Rust)
 
 | Example | What it demonstrates |
 |---------|---------------------|
-| `counter` | Minimal app: signal, memo, effect, button |
-| `todo` | CRUD list: ListSignal, for_each, text input |
-| `showcase` | All components gallery with all props |
-| `timer` | Background thread → main thread updates |
+| `counter` | Minimal app: signal, memo, button, `.styled()` |
+| `todo` | CRUD list: for_each, text_field, icon_button, scroll, divider, show |
+| `showcase` | All components: typography (italic, underline, strikethrough, monospace), buttons, stacks, inputs, spacer, divider |
+| `timer` | Background thread → main thread updates via interval |
 | `calculator` | Grid layout, nested state management |
-| `markdown-notes` | Inline markdown parser, live preview, for_each |
+| `markdown-notes` | Inline markdown parser, live preview, text_area, for_each, component |
 
 ```bash
 # Run an example
@@ -68,10 +168,10 @@ just run-example counter
 
 ```
 ironwood/
-├── ironwood/              # Main crate (pub API, re-exports)
+├── ironwood/              # Main crate (pub API, re-exports, prelude)
 ├── ironwood-core/         # Reactive primitives (Signal, Memo, Effect)
-├── ironwood-runtime/      # App, event dispatch, mount, backend trait
-├── ironwood-layout/       # Taffy integration, measurement cache
+├── ironwood-runtime/      # App, Cx, event dispatch, mount, backend trait
+├── ironwood-layout/       # Taffy integration, Style, Color, Val, measurement cache
 ├── backends/
 │   ├── ironwood-backend-macos/   # Swift/AppKit implementation
 │   └── ironwood-backend-mock/    # Pure Rust, for testing
@@ -80,7 +180,8 @@ ironwood/
     ├── todo/
     ├── showcase/
     ├── timer/
-    └── calculator/
+    ├── calculator/
+    └── markdown-notes/
 ```
 
 ## Building

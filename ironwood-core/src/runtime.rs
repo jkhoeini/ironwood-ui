@@ -217,10 +217,10 @@ impl Runtime {
         self.memos[id.0].depth = max_memo_depth + 1;
     }
 
-    pub fn create_effect(&mut self, mut callback: impl FnMut() + 'static) -> EffectId {
+    pub fn create_effect(&mut self, callback: impl FnMut() + 'static) -> EffectId {
         let id = EffectId(self.effects.len());
         self.effects.push(EffectNode {
-            callback: Box::new(move || callback()),
+            callback: Box::new(callback),
             sources: Vec::new(),
             memo_sources: Vec::new(),
             depth: 0,
@@ -415,8 +415,7 @@ impl Runtime {
             if ptr.is_null() {
                 let rt = Box::into_raw(Box::new(Runtime::new()));
                 cell.set(rt);
-                let result = f(unsafe { &mut *rt });
-                result
+                f(unsafe { &mut *rt })
             } else {
                 f(unsafe { &mut *ptr })
             }

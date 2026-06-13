@@ -30,6 +30,10 @@ path = "src/bin/showcase.rs"
 name = "markdown-notes-macos"
 path = "src/bin/markdown_notes.rs"
 
+[[bin]]
+name = "settings-macos"
+path = "src/bin/settings.rs"
+
 [dependencies]
 ironwood = { path = "../../ironwood" }
 ironwood-runtime = { path = "../../ironwood-runtime" }
@@ -39,3 +43,4 @@ example-todo = { path = "../../examples/todo" }
 example-timer = { path = "../../examples/timer" }
 example-showcase = { path = "../../examples/showcase" }
 example-markdown-notes = { path = "../../examples/markdown-notes" }
+example-settings = { path = "../../examples/settings" }

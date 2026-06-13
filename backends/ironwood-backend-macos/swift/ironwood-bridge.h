@@ -46,6 +46,8 @@ typedef struct {
     void (*stop_loop)(void *ctx);
     void (*wake_main_thread)(void *ctx);
     void (*destroy)(void *ctx);
+    void (*animate_prop)(void *ctx, uint64_t id, const char *key,
+                         IWPropValue value, uint32_t duration_ms, const char *easing);
 } IWBackendVTable;
 
 #endif
