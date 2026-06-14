@@ -10,8 +10,8 @@ name = "showcase"
 path = "src/main.rs"
 
 [dependencies]
-ironwood-ui = { path = "../../ironwood-ui" }
+ironwood-ui = { version = "0.1.0", path = "../../ironwood-ui" }
 
 [dev-dependencies]
-ironwood-core = { path = "../../ironwood-core" }
-ironwood-backend-mock = { path = "../../backends/ironwood-backend-mock" }
+ironwood-core = { version = "0.1.0", path = "../../ironwood-core" }
+ironwood-backend-mock = { version = "0.1.0", path = "../../backends/ironwood-backend-mock" }

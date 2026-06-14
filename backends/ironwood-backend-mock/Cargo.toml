@@ -7,7 +7,7 @@ repository.workspace = true
 description = "Mock platform backend for testing Ironwood apps"
 
 [dependencies]
-ironwood-runtime = { path = "../../ironwood-runtime" }
+ironwood-runtime = { version = "0.1.0", path = "../../ironwood-runtime" }
 
 [dev-dependencies]
-ironwood-core = { path = "../../ironwood-core" }
+ironwood-core = { version = "0.1.0", path = "../../ironwood-core" }

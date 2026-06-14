@@ -11,6 +11,6 @@ categories.workspace = true
 description = "Rust-native UI framework with fine-grained reactivity and swappable platform backends"
 
 [dependencies]
-ironwood-core = { path = "../ironwood-core" }
-ironwood-runtime = { path = "../ironwood-runtime" }
-ironwood-layout = { path = "../ironwood-layout" }
+ironwood-core = { version = "0.1.0", path = "../ironwood-core" }
+ironwood-runtime = { version = "0.1.0", path = "../ironwood-runtime" }
+ironwood-layout = { version = "0.1.0", path = "../ironwood-layout" }
