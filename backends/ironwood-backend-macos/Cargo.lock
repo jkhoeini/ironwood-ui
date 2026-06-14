@@ -27,49 +27,49 @@ checksum = "d0a5c400df2834b80a4c3327b3aad3a4c4cd4de0629063962b03235697506a28"
 name = "example-calculator"
 version = "0.1.0"
 dependencies = [
- "ironwood",
+ "ironwood-ui",
 ]
 
 [[package]]
 name = "example-counter"
 version = "0.1.0"
 dependencies = [
- "ironwood",
+ "ironwood-ui",
 ]
 
 [[package]]
 name = "example-markdown-notes"
 version = "0.1.0"
 dependencies = [
- "ironwood",
+ "ironwood-ui",
 ]
 
 [[package]]
 name = "example-settings"
 version = "0.1.0"
 dependencies = [
- "ironwood",
+ "ironwood-ui",
 ]
 
 [[package]]
 name = "example-showcase"
 version = "0.1.0"
 dependencies = [
- "ironwood",
+ "ironwood-ui",
 ]
 
 [[package]]
 name = "example-timer"
 version = "0.1.0"
 dependencies = [
- "ironwood",
+ "ironwood-ui",
 ]
 
 [[package]]
 name = "example-todo"
 version = "0.1.0"
 dependencies = [
- "ironwood",
+ "ironwood-ui",
 ]
 
 [[package]]
@@ -77,15 +77,6 @@ name = "grid"
 version = "0.15.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "36119f3a540b086b4e436bb2b588cf98a68863470e0e880f4d0842f112a3183a"
-
-[[package]]
-name = "ironwood"
-version = "0.1.0"
-dependencies = [
- "ironwood-core",
- "ironwood-layout",
- "ironwood-runtime",
-]
 
 [[package]]
 name = "ironwood-backend-macos"
@@ -98,8 +89,8 @@ dependencies = [
  "example-showcase",
  "example-timer",
  "example-todo",
- "ironwood",
  "ironwood-runtime",
+ "ironwood-ui",
 ]
 
 [[package]]
@@ -120,6 +111,15 @@ dependencies = [
  "crossbeam-channel",
  "ironwood-core",
  "ironwood-layout",
+]
+
+[[package]]
+name = "ironwood-ui"
+version = "0.1.0"
+dependencies = [
+ "ironwood-core",
+ "ironwood-layout",
+ "ironwood-runtime",
 ]
 
 [[package]]

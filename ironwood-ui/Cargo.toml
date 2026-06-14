@@ -1,8 +1,13 @@
 [package]
-name = "ironwood"
+name = "ironwood-ui"
 version.workspace = true
 edition.workspace = true
 license.workspace = true
+repository.workspace = true
+homepage.workspace = true
+readme.workspace = true
+keywords.workspace = true
+categories.workspace = true
 description = "Rust-native UI framework with fine-grained reactivity and swappable platform backends"
 
 [dependencies]

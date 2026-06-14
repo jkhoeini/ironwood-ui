@@ -5,7 +5,7 @@ fn main() {
 
 #[cfg(test)]
 mod tests {
-    use ironwood::prelude::*;
+    use ironwood_ui::prelude::*;
     use example_settings::settings_app;
     use ironwood_backend_mock::{MockBackend, RecordedCall};
     use std::rc::Rc;
@@ -14,7 +14,7 @@ mod tests {
     fn settings_mounts_with_all_sections() {
         ironwood_core::runtime::Runtime::reset();
         let backend = Rc::new(MockBackend::new());
-        let cx = Cx::new(backend.clone(), ironwood::ViewId::ROOT);
+        let cx = Cx::new(backend.clone(), ironwood_ui::ViewId::ROOT);
         let _root = settings_app(&cx);
 
         let calls = backend.calls();
@@ -39,7 +39,7 @@ mod tests {
     fn settings_has_search_field() {
         ironwood_core::runtime::Runtime::reset();
         let backend = Rc::new(MockBackend::new());
-        let cx = Cx::new(backend.clone(), ironwood::ViewId::ROOT);
+        let cx = Cx::new(backend.clone(), ironwood_ui::ViewId::ROOT);
         let _root = settings_app(&cx);
 
         let has_search = backend.calls().iter().any(|c| matches!(c,
@@ -52,7 +52,7 @@ mod tests {
     fn settings_general_tab_has_toggle() {
         ironwood_core::runtime::Runtime::reset();
         let backend = Rc::new(MockBackend::new());
-        let cx = Cx::new(backend.clone(), ironwood::ViewId::ROOT);
+        let cx = Cx::new(backend.clone(), ironwood_ui::ViewId::ROOT);
         let _root = settings_app(&cx);
 
         let has_toggle = backend.calls().iter().any(|c| matches!(c,

@@ -1,7 +1,7 @@
 [workspace]
 resolver = "2"
 members = [
-    "ironwood",
+    "ironwood-ui",
     "ironwood-core",
     "ironwood-runtime",
     "ironwood-layout",
@@ -16,3 +16,8 @@ exclude = [
 version = "0.1.0"
 edition = "2024"
 license = "MIT OR Apache-2.0"
+repository = "https://github.com/nickvdyck/ironwood" # TODO: update with actual repo URL
+homepage = "https://github.com/nickvdyck/ironwood" # TODO: update with actual repo URL
+readme = "README.md"
+keywords = ["ui", "gui", "reactive", "macos", "appkit"]
+categories = ["gui", "os::macos-apis"]

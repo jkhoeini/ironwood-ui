@@ -1,5 +1,5 @@
 use std::rc::Rc;
-use ironwood::prelude::*;
+use ironwood_ui::prelude::*;
 
 pub fn showcase(cx: &Cx) -> ViewNode {
     cx.set_menu_bar(vec![
@@ -438,7 +438,7 @@ fn section_pickers(cx: &Cx) -> ViewNode {
         cx.color_picker(color),
         cx.text(color_label).styled(|s| s.font_size(12.0).opacity(0.6)),
         cx.text("Date picker:").styled(|s| s.font_size(12.0).opacity(0.5)),
-        cx.date_picker(date, ironwood::DatePickerMode::Date),
+        cx.date_picker(date, ironwood_ui::DatePickerMode::Date),
         cx.text(date_label).styled(|s| s.font_size(12.0).opacity(0.6)),
     ]).styled(|s| s.gap(8.0))
 }

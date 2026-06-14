@@ -1,4 +1,4 @@
-use ironwood::prelude::*;
+use ironwood_ui::prelude::*;
 
 pub fn counter(cx: &Cx) -> ViewNode {
     let count = cx.signal(0i32);

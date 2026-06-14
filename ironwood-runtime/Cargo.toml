@@ -3,6 +3,7 @@ name = "ironwood-runtime"
 version.workspace = true
 edition.workspace = true
 license.workspace = true
+repository.workspace = true
 description = "Runtime, event dispatch, and platform backend trait for Ironwood"
 
 [dependencies]

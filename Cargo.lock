@@ -191,63 +191,63 @@ checksum = "91622ff5e7162018101f2fea40d6ebf4a78bbe5a49736a2020649edf9693679e"
 name = "example-calculator"
 version = "0.1.0"
 dependencies = [
- "ironwood",
  "ironwood-backend-mock",
  "ironwood-core",
+ "ironwood-ui",
 ]
 
 [[package]]
 name = "example-counter"
 version = "0.1.0"
 dependencies = [
- "ironwood",
  "ironwood-backend-mock",
  "ironwood-core",
+ "ironwood-ui",
 ]
 
 [[package]]
 name = "example-markdown-notes"
 version = "0.1.0"
 dependencies = [
- "ironwood",
  "ironwood-backend-mock",
  "ironwood-core",
+ "ironwood-ui",
 ]
 
 [[package]]
 name = "example-settings"
 version = "0.1.0"
 dependencies = [
- "ironwood",
  "ironwood-backend-mock",
  "ironwood-core",
+ "ironwood-ui",
 ]
 
 [[package]]
 name = "example-showcase"
 version = "0.1.0"
 dependencies = [
- "ironwood",
  "ironwood-backend-mock",
  "ironwood-core",
+ "ironwood-ui",
 ]
 
 [[package]]
 name = "example-timer"
 version = "0.1.0"
 dependencies = [
- "ironwood",
  "ironwood-backend-mock",
  "ironwood-core",
+ "ironwood-ui",
 ]
 
 [[package]]
 name = "example-todo"
 version = "0.1.0"
 dependencies = [
- "ironwood",
  "ironwood-backend-mock",
  "ironwood-core",
+ "ironwood-ui",
 ]
 
 [[package]]
@@ -298,15 +298,6 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "fc0fef456e4baa96da950455cd02c081ca953b141298e41db3fc7e36b1da849c"
 
 [[package]]
-name = "ironwood"
-version = "0.1.0"
-dependencies = [
- "ironwood-core",
- "ironwood-layout",
- "ironwood-runtime",
-]
-
-[[package]]
 name = "ironwood-backend-mock"
 version = "0.1.0"
 dependencies = [
@@ -337,6 +328,15 @@ dependencies = [
  "ironwood-backend-mock",
  "ironwood-core",
  "ironwood-layout",
+]
+
+[[package]]
+name = "ironwood-ui"
+version = "0.1.0"
+dependencies = [
+ "ironwood-core",
+ "ironwood-layout",
+ "ironwood-runtime",
 ]
 
 [[package]]

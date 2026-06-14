@@ -9,9 +9,8 @@ swappable backend library implementing a C-ABI vtable.
 ## Quick Start
 
 ```rust
-use ironwood::prelude::*;
+use ironwood_ui::prelude::*;
 
-// Define your view as a function that takes &Cx and returns ViewNode.
 fn counter(cx: &Cx) -> ViewNode {
     let count = cx.signal(0i32);
     let label = cx.memo(move || format!("{}", count.get()));
@@ -32,7 +31,7 @@ fn counter(cx: &Cx) -> ViewNode {
 To run the app, create a platform backend and call `App::new(backend).mount_and_run`:
 
 ```rust
-use ironwood::prelude::*;
+use ironwood_ui::prelude::*;
 use ironwood_backend_macos::{MacOSBackend, ffi};
 
 fn main() {
@@ -45,7 +44,7 @@ fn main() {
 For tests, use the mock backend instead:
 
 ```rust
-use ironwood::prelude::*;
+use ironwood_ui::prelude::*;
 use ironwood_backend_mock::MockBackend;
 use std::rc::Rc;
 
@@ -61,7 +60,7 @@ let app = App::from_rc(backend.clone()).mount(counter);
 - **Rust owns everything** — State, UI tree, layout, lifecycle. The backend is a thin rendering library.
 - **Taffy layout** — Flexbox in Rust. Deterministic, fast, cross-platform.
 - **Testable** — Mock backend records all calls. Test your UI logic without a window.
-- **Small** — ~2500 lines of framework code. No JS runtime, no embedded frameworks.
+- **Small** — ~5000 lines of framework code. No JS runtime, no embedded frameworks.
 
 ## API Reference
 
@@ -74,20 +73,60 @@ All view constructors are methods on `Cx`. They return `ViewNode`, which support
 | `text` | `cx.text(label)` | Static or reactive text. Accepts `&str`, `String`, `Signal<String>`, or `Memo<String>`. |
 | `button` | `cx.button("Label", \|\| { ... })` | Text button with click handler. |
 | `icon_button` | `cx.icon_button("sf.symbol", \|\| { ... })` | Button displaying an SF Symbol instead of text. |
-| `icon` | `cx.icon("sf.symbol")` | SF Symbol icon (macOS system icons). |
-| `text_field` | `cx.text_field(signal, "placeholder")` | Single-line text input. Takes a `Signal<String>` for two-way binding. |
-| `text_area` | `cx.text_area(signal, "placeholder")` | Multi-line text input. Takes a `Signal<String>` for two-way binding. |
+| `icon` | `cx.icon("sf.symbol")` | SF Symbol icon (20x20 default). |
+| `text_field` | `cx.text_field(signal, "placeholder")` | Single-line text input with two-way binding. |
+| `text_area` | `cx.text_area(signal, "placeholder")` | Multi-line text input with two-way binding. |
+| `search_field` | `cx.search_field(signal, "placeholder")` | Search input with magnifying glass icon. |
+| `image` | `cx.image("path/to/image")` | Image view from file path or named image. |
 | `v_stack` | `cx.v_stack(vec![...])` | Vertical stack (column). Default gap: 8px. |
 | `h_stack` | `cx.h_stack(vec![...])` | Horizontal stack (row). Default gap: 8px. |
 | `scroll` | `cx.scroll(child)` | Scrollable container wrapping a single child. |
 | `spacer` | `cx.spacer()` | Flexible space (`flex_grow: 1`). Push siblings apart. |
 | `divider` | `cx.divider()` | 1px horizontal line. |
 
+### Interactive Widgets
+
+| Constructor | Signature | Description |
+|-------------|-----------|-------------|
+| `checkbox` | `cx.checkbox("Label", signal)` | Checkbox bound to `Signal<bool>`. |
+| `toggle` | `cx.toggle("Label", signal)` | On/off switch bound to `Signal<bool>`. |
+| `slider` | `cx.slider(signal, min, max)` | Horizontal slider bound to `Signal<f64>`. |
+| `stepper` | `cx.stepper(signal, min, max, step)` | Increment/decrement control bound to `Signal<f64>`. |
+| `dropdown` | `cx.dropdown(&["A", "B"], signal)` | Popup menu bound to `Signal<usize>`. |
+| `segmented_control` | `cx.segmented_control(&["A", "B"], signal)` | Segmented button bar bound to `Signal<usize>`. |
+| `radio_group` | `cx.radio_group(&["A", "B"], signal)` | Vertical list of radio buttons bound to `Signal<usize>`. |
+| `color_picker` | `cx.color_picker(signal)` | Color well bound to `Signal<u32>` (RGBA). |
+| `date_picker` | `cx.date_picker(signal, mode)` | Date/time picker bound to `Signal<String>`. |
+| `progress` | `cx.progress(value)` | Progress indicator (determinate or indeterminate). |
+
+### Container & Layout Widgets
+
+| Constructor | Signature | Description |
+|-------------|-----------|-------------|
+| `list` | `cx.list(items, key_fn, builder, on_select)` | Scrollable list with selection tracking. |
+| `tab_view` | `cx.tab_view(vec![("Tab", builder)])` | Tabbed container with clickable tab bar. |
+| `split_view` | `cx.split_view(left, right)` | Resizable split pane (NSSplitView on macOS). |
+| `toolbar` | `cx.toolbar(items)` | Horizontal toolbar bar. |
+| `table` | `cx.table(columns, rows, key_fn, builder)` | Table with column headers and data rows. |
+| `outline` | `cx.outline(items, builder)` | Recursive tree view with disclosure triangles. |
+| `disclosure_group` | `cx.disclosure_group("Label", signal, builder)` | Collapsible section with toggle header. |
+
+### Modifiers & Overlays
+
+| Constructor | Signature | Description |
+|-------------|-----------|-------------|
+| `with_tooltip` | `cx.with_tooltip(child, "text")` | Adds hover tooltip to any view. |
+| `with_badge` | `cx.with_badge(child, count_signal)` | Adds notification badge overlay. |
+| `context_menu` | `cx.context_menu(child, &[MenuItem])` | Right-click context menu on any view. |
+| `popover` | `cx.popover(anchor, content_builder)` | Popover panel anchored to a view. |
+| `alert` | `cx.show_alert(title, msg, buttons, cb)` | Modal alert dialog. |
+
 ### Dynamic Views
 
 | Constructor | Signature | Description |
 |-------------|-----------|-------------|
 | `show` | `cx.show(\|\| condition(), \|cx\| view)` | Conditional rendering. Mounts/unmounts based on a reactive condition. |
+| `show_animated` | `cx.show_animated(\|\| cond(), transition, \|cx\| view)` | Conditional rendering with fade/slide/scale transition. |
 | `for_each` | `cx.for_each(\|\| items(), \|item\| key, \|cx, item\| view)` | Keyed list rendering with LIS-based minimal diffing. |
 | `component` | `cx.component(\|cx\| view)` | Nested scope. Child effects are cleaned up when the parent scope drops. |
 
@@ -103,6 +142,12 @@ All view constructors are methods on `Cx`. They return `ViewNode`, which support
 
 **Signal methods:** `signal.get()`, `signal.set(value)`, `signal.update(|v| v + 1)`, `signal.update_mut(|v| v.push(x))`.
 
+### Application
+
+| Method | Description |
+|--------|-------------|
+| `cx.set_menu_bar(menus)` | Set the application menu bar with menus and items. |
+
 ### Styling
 
 All views support `.styled(|s| ...)` which takes and returns a `Style` builder:
@@ -117,6 +162,20 @@ cx.text("Hello")
 **Typography:** `font_size(f32)`, `font_weight(u16)`, `font_family("monospace")`, `italic()`, `underline()`, `strikethrough()`
 
 **Visual:** `background(Color)`, `color(Color)`, `opacity(f32)`, `border_radius(f32)`, `border_width(f32)`, `border_color(Color)`
+
+### Animation
+
+```rust
+cx.show_animated(
+    move || visible.get(),
+    Transition::Fade,
+    |cx| cx.text("Appears with fade"),
+)
+```
+
+**Transitions:** `Fade`, `SlideLeft`, `SlideRight`, `SlideUp`, `SlideDown`, `Scale`
+
+**Easing:** `Linear`, `EaseIn`, `EaseOut`, `EaseInOut`, `Spring`, `CubicBezier(f64, f64, f64, f64)`
 
 ### Enums
 
@@ -154,24 +213,28 @@ Your App (Rust)
 |---------|---------------------|
 | `counter` | Minimal app: signal, memo, button, `.styled()` |
 | `todo` | CRUD list: for_each, text_field, icon_button, scroll, divider, show |
-| `showcase` | All components: typography (italic, underline, strikethrough, monospace), buttons, stacks, inputs, spacer, divider |
+| `showcase` | All components gallery: typography, interactive widgets, layout, animation |
 | `timer` | Background thread → main thread updates via interval |
 | `calculator` | Grid layout, nested state management |
 | `markdown-notes` | Inline markdown parser, live preview, text_area, for_each, component |
+| `settings` | macOS-style settings: split_view, tab_view, search_field, badge, slider, toggles |
 
 ```bash
-# Run an example
-just run-example counter
+# Run an example on macOS
+just run-example-macos counter
+
+# Run tests for an example
+cargo test -p example-counter
 ```
 
 ## Project Structure
 
 ```
 ironwood/
-├── ironwood/              # Main crate (pub API, re-exports, prelude)
+├── ironwood-ui/           # Main crate (pub API, re-exports, prelude)
 ├── ironwood-core/         # Reactive primitives (Signal, Memo, Effect)
 ├── ironwood-runtime/      # App, Cx, event dispatch, mount, backend trait
-├── ironwood-layout/       # Taffy integration, Style, Color, Val, measurement cache
+├── ironwood-layout/       # Taffy integration, Style, Color, Val, animation
 ├── backends/
 │   ├── ironwood-backend-macos/   # Swift/AppKit implementation
 │   └── ironwood-backend-mock/    # Pure Rust, for testing
@@ -181,7 +244,8 @@ ironwood/
     ├── showcase/
     ├── timer/
     ├── calculator/
-    └── markdown-notes/
+    ├── markdown-notes/
+    └── settings/
 ```
 
 ## Building
@@ -190,7 +254,7 @@ ironwood/
 just setup    # Install Rust + tools
 just build    # Build framework + mock backend
 just test     # Run all tests
-just run-example counter   # Run an example with mock backend
+just run-example-macos counter   # Run an example on macOS
 ```
 
 ## Performance
@@ -220,14 +284,8 @@ At 60fps you have 16ms per frame. At 120fps, 8ms. Ironwood targets the following
 ### Measuring Performance
 
 ```bash
-# Run benchmarks (requires criterion)
-just bench
-
-# Profile a specific benchmark
-just bench-profile signal-propagation
-
-# Run with DHAT memory profiler
-just run-dhat counter
+just bench              # Run all benchmarks
+just bench-profile signal-propagation   # Profile a specific benchmark
 ```
 
 ### Key Benchmarks
@@ -240,21 +298,18 @@ just run-dhat counter
 | `layout_1000_nodes` | Taffy compute for 1000-node tree | <2ms |
 | `diff_1000_items` | LIS diff of 1000-element list | <500μs |
 | `for_each_reorder_100` | Reconcile 100-item list reorder | <1ms |
-| `ffi_round_trip` | Single backend vtable call overhead | <100ns |
-
-### Profiling Tips
-
-- **CPU**: Use `cargo instruments -t time` on macOS or `perf` on Linux
-- **Allocations**: Use DHAT (`cargo run --features dhat-heap`) to find hot allocation sites
-- **Flamegraph**: `cargo flamegraph --example counter` for end-to-end profiles
-- **Layout**: Enable `IRONWOOD_LAYOUT_TRACE=1` to log layout computation times
 
 ## Status
 
-**v0.1 — In Development**
+**v0.1.0**
 
 See [PROJECT.org](PROJECT.org) for the full roadmap and task tracking.
 
 ## License
 
-MIT OR Apache-2.0
+Licensed under either of
+
+- Apache License, Version 2.0 ([LICENSE-APACHE](LICENSE-APACHE) or http://www.apache.org/licenses/LICENSE-2.0)
+- MIT license ([LICENSE-MIT](LICENSE-MIT) or http://opensource.org/licenses/MIT)
+
+at your option.

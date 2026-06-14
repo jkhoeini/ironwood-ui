@@ -1,6 +1,6 @@
 use std::time::{Duration, Instant};
 
-use ironwood::prelude::*;
+use ironwood_ui::prelude::*;
 
 pub fn timer(cx: &Cx) -> ViewNode {
     let elapsed_ms = cx.signal(0u64);

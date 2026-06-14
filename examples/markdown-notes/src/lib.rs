@@ -1,4 +1,4 @@
-use ironwood::prelude::*;
+use ironwood_ui::prelude::*;
 
 #[derive(Clone, Debug)]
 pub struct Note {

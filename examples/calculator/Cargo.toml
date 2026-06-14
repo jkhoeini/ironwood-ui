@@ -10,7 +10,7 @@ name = "calculator"
 path = "src/main.rs"
 
 [dependencies]
-ironwood = { path = "../../ironwood" }
+ironwood-ui = { path = "../../ironwood-ui" }
 
 [dev-dependencies]
 ironwood-core = { path = "../../ironwood-core" }

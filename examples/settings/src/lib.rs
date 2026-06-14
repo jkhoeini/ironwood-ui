@@ -1,4 +1,4 @@
-use ironwood::prelude::*;
+use ironwood_ui::prelude::*;
 use std::rc::Rc;
 
 pub fn settings_app(cx: &Cx) -> ViewNode {

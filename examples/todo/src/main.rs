@@ -4,7 +4,7 @@ fn main() {
 
 #[cfg(test)]
 mod tests {
-    use ironwood::prelude::*;
+    use ironwood_ui::prelude::*;
     use example_todo::todo_app;
     use ironwood_backend_mock::{MockBackend, RecordedCall};
     use std::rc::Rc;
@@ -13,7 +13,7 @@ mod tests {
     fn todo_mounts() {
         ironwood_core::runtime::Runtime::reset();
         let backend = Rc::new(MockBackend::new());
-        let cx = Cx::new(backend.clone(), ironwood::ViewId::ROOT);
+        let cx = Cx::new(backend.clone(), ironwood_ui::ViewId::ROOT);
         let _root = todo_app(&cx);
 
         let calls = backend.calls();

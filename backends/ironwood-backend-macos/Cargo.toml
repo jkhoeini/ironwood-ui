@@ -3,7 +3,9 @@ name = "ironwood-backend-macos"
 version = "0.1.0"
 edition = "2024"
 license = "MIT OR Apache-2.0"
+repository = "https://github.com/nickvdyck/ironwood" # TODO: update with actual repo URL
 description = "macOS/AppKit platform backend for Ironwood (Swift via C-ABI)"
+publish = false
 build = "build.rs"
 
 [[bin]]
@@ -35,7 +37,7 @@ name = "settings-macos"
 path = "src/bin/settings.rs"
 
 [dependencies]
-ironwood = { path = "../../ironwood" }
+ironwood-ui = { path = "../../ironwood-ui" }
 ironwood-runtime = { path = "../../ironwood-runtime" }
 example-counter = { path = "../../examples/counter" }
 example-calculator = { path = "../../examples/calculator" }

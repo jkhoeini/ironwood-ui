@@ -5,7 +5,7 @@ fn main() {
 
 #[cfg(test)]
 mod tests {
-    use ironwood::prelude::*;
+    use ironwood_ui::prelude::*;
     use example_timer::timer;
     use ironwood_backend_mock::{MockBackend, RecordedCall};
     use std::rc::Rc;
@@ -14,7 +14,7 @@ mod tests {
     fn timer_mounts() {
         ironwood_core::runtime::Runtime::reset();
         let backend = Rc::new(MockBackend::new());
-        let cx = Cx::new(backend.clone(), ironwood::ViewId::ROOT);
+        let cx = Cx::new(backend.clone(), ironwood_ui::ViewId::ROOT);
         let _root = timer(&cx);
 
         let calls = backend.calls();

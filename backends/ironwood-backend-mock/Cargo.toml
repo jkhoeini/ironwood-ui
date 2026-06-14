@@ -3,6 +3,7 @@ name = "ironwood-backend-mock"
 version.workspace = true
 edition.workspace = true
 license.workspace = true
+repository.workspace = true
 description = "Mock platform backend for testing Ironwood apps"
 
 [dependencies]

@@ -4,7 +4,7 @@ fn main() {
 
 #[cfg(test)]
 mod tests {
-    use ironwood::prelude::*;
+    use ironwood_ui::prelude::*;
     use example_markdown_notes::*;
     use std::rc::Rc;
     use ironwood_core::runtime::Runtime;
