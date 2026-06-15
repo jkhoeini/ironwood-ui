@@ -422,6 +422,10 @@ impl Cx {
         self.stack("h_stack", children)
     }
 
+    pub fn glass_panel(&self, children: Vec<ViewNode>) -> ViewNode {
+        self.stack("glass", children)
+    }
+
     fn stack(&self, tag: &str, children: Vec<ViewNode>) -> ViewNode {
         let id = ViewId::next();
         let backend = self.backend.clone();

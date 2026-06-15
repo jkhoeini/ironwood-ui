@@ -17,6 +17,20 @@ class FlippedView: NSView {
     }
 }
 
+class FlippedVisualEffectView: NSVisualEffectView {
+    override var isFlipped: Bool { true }
+    var viewId: UInt64 = 0
+    weak var backend: IronwoodBackend?
+
+    override func mouseDown(with event: NSEvent) {
+        if let backend = backend {
+            backend.fireEvent(viewId: viewId, type: "click")
+        } else {
+            super.mouseDown(with: event)
+        }
+    }
+}
+
 class ClickGestureTarget: NSObject {
     let viewId: UInt64
     weak var backend: IronwoodBackend?
@@ -320,11 +334,20 @@ final class IronwoodBackend {
         case "v_stack", "h_stack":
             view = FlippedView()
 
+        case "glass":
+            let glass = FlippedVisualEffectView()
+            glass.material = .sidebar
+            glass.blendingMode = .withinWindow
+            glass.state = .active
+            glass.wantsLayer = true
+            view = glass
+
         case "scroll":
             let scroll = NSScrollView()
             scroll.hasVerticalScroller = true
             scroll.hasHorizontalScroller = false
             scroll.autohidesScrollers = true
+            scroll.drawsBackground = false
             let docView = FlippedView()
             scroll.documentView = docView
             scrollDocViews[id] = docView
@@ -505,6 +528,9 @@ final class IronwoodBackend {
         if let fv = view as? FlippedView {
             fv.viewId = id
             fv.backend = self
+        } else if let gv = view as? FlippedVisualEffectView {
+            gv.viewId = id
+            gv.backend = self
         }
         views[id] = view
     }

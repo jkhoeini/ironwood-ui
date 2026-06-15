@@ -290,20 +290,20 @@ fn add_to_layout(
     let style = style_override.unwrap_or(&node.style);
 
     if layout.has_node(node.id.0) {
-        let is_column = node.tag == "v_stack" || node.tag == "scroll" || node.tag == "view";
+        let is_column = node.tag == "v_stack" || node.tag == "scroll" || node.tag == "view" || node.tag == "glass";
         layout.update_style(node.id.0, style, is_column);
         return;
     }
 
     let is_container = !node.children.is_empty()
-        || matches!(node.tag.as_str(), "v_stack" | "h_stack" | "scroll" | "view");
+        || matches!(node.tag.as_str(), "v_stack" | "h_stack" | "scroll" | "view" | "glass");
 
     if is_container {
         for child in &node.children {
             add_to_layout(child, layout, None);
         }
         let child_ids: Vec<u64> = node.children.iter().map(|c| c.id.0).collect();
-        let is_column = node.tag == "v_stack" || node.tag == "scroll" || node.tag == "view";
+        let is_column = node.tag == "v_stack" || node.tag == "scroll" || node.tag == "view" || node.tag == "glass";
         layout.add_container(node.id.0, style, is_column, &child_ids);
     } else {
         let text_ctx = node.text_content.as_ref().map(|text| {
