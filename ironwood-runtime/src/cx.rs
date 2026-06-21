@@ -389,6 +389,22 @@ impl Cx {
         }
     }
 
+    pub fn image_from_data(&self, data: &[u8]) -> ViewNode {
+        let id = ViewId::next();
+        let backend = self.backend.clone();
+
+        backend.create_view(id, "image");
+        backend.set_prop(id, "image_data", PropValue::Bytes(data.to_vec()));
+
+        ViewNode {
+            id,
+            tag: "image".to_string(),
+            children: Vec::new(),
+            style: Style::new().width(Val::Px(24.0)).height(Val::Px(24.0)),
+            text_content: None,
+        }
+    }
+
     pub fn progress(&self, value: impl Into<ProgressValue>) -> ViewNode {
         let id = ViewId::next();
         let backend = self.backend.clone();
@@ -554,6 +570,38 @@ impl Cx {
         ViewNode {
             id,
             tag: "scroll".to_string(),
+            children: vec![child],
+            style: Style::new().flex_grow(1.0),
+            text_content: None,
+        }
+    }
+
+    pub fn scroll_horizontal(&self, child: ViewNode) -> ViewNode {
+        let id = ViewId::next();
+        self.backend.create_view(id, "scroll");
+        self.backend
+            .set_prop(id, "horizontal_scroll", PropValue::Bool(true));
+        self.backend.insert_child(id, child.id, 0);
+        self.scroll_views.borrow_mut().push(id.0);
+
+        ViewNode {
+            id,
+            tag: "scroll".to_string(),
+            children: vec![child],
+            style: Style::new().flex_grow(1.0),
+            text_content: None,
+        }
+    }
+
+    pub fn canvas(&self, child: ViewNode) -> ViewNode {
+        let id = ViewId::next();
+        self.backend.create_view(id, "canvas");
+        self.backend.insert_child(id, child.id, 0);
+        self.scroll_views.borrow_mut().push(id.0);
+
+        ViewNode {
+            id,
+            tag: "canvas".to_string(),
             children: vec![child],
             style: Style::new().flex_grow(1.0),
             text_content: None,
@@ -1563,14 +1611,14 @@ fn register_node_recursive(node: &ViewNode, layout: &mut ironwood_layout::engine
         return;
     }
     let is_container = !node.children.is_empty()
-        || matches!(node.tag.as_str(), "v_stack" | "h_stack" | "scroll" | "view");
+        || matches!(node.tag.as_str(), "v_stack" | "h_stack" | "scroll" | "canvas" | "view");
 
     if is_container {
         for child in &node.children {
             register_node_recursive(child, layout);
         }
         let child_ids: Vec<u64> = node.children.iter().map(|c| c.id.0).collect();
-        let is_column = node.tag == "v_stack" || node.tag == "scroll" || node.tag == "view";
+        let is_column = node.tag == "v_stack" || node.tag == "scroll" || node.tag == "canvas" || node.tag == "view";
         layout.add_container(node.id.0, &node.style, is_column, &child_ids);
     } else {
         let text_ctx = node.text_content.as_ref().map(|text| {

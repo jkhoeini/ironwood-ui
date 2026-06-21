@@ -15,6 +15,7 @@ typedef enum {
     IWPropValueTag_String = 2,
     IWPropValueTag_Color = 3,
     IWPropValueTag_Null = 4,
+    IWPropValueTag_Bytes = 5,
 } IWPropValueTag;
 
 typedef struct {
@@ -23,6 +24,8 @@ typedef struct {
     bool bool_val;
     uint32_t color_val;
     const char *string_val;
+    const uint8_t *bytes_ptr;
+    uint64_t bytes_len;
 } IWPropValue;
 
 typedef void (*IWEventCallbackFn)(void *ctx, const char *event_json);

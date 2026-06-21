@@ -9,6 +9,11 @@ class FlippedView: NSView {
     weak var backend: IronwoodBackend?
 
     override func mouseDown(with event: NSEvent) {
+        let point = convert(event.locationInWindow, from: nil)
+        if let hitView = super.hitTest(point), hitView !== self {
+            super.mouseDown(with: event)
+            return
+        }
         if let backend = backend {
             backend.fireEvent(viewId: viewId, type: "click")
         } else {
@@ -23,6 +28,11 @@ class FlippedVisualEffectView: NSVisualEffectView {
     weak var backend: IronwoodBackend?
 
     override func mouseDown(with event: NSEvent) {
+        let point = convert(event.locationInWindow, from: nil)
+        if let hitView = super.hitTest(point), hitView !== self {
+            super.mouseDown(with: event)
+            return
+        }
         if let backend = backend {
             backend.fireEvent(viewId: viewId, type: "click")
         } else {
@@ -353,6 +363,20 @@ final class IronwoodBackend {
             scrollDocViews[id] = docView
             view = scroll
 
+        case "canvas":
+            let scroll = NSScrollView()
+            scroll.hasVerticalScroller = true
+            scroll.hasHorizontalScroller = true
+            scroll.autohidesScrollers = true
+            scroll.drawsBackground = false
+            scroll.allowsMagnification = true
+            scroll.minMagnification = 0.25
+            scroll.maxMagnification = 4.0
+            let docView = FlippedView()
+            scroll.documentView = docView
+            scrollDocViews[id] = docView
+            view = scroll
+
         case "textfield":
             let field = NSTextField()
             field.isEditable = true
@@ -672,6 +696,10 @@ final class IronwoodBackend {
             } else if #available(macOS 10.15, *), let toggle = view as? NSSwitch {
                 toggle.state = propBool(value) ? .on : .off
             }
+        case "horizontal_scroll":
+            if let scroll = view as? NSScrollView {
+                scroll.hasHorizontalScroller = propBool(value)
+            }
         case "source":
             if let iv = view as? NSImageView {
                 let name = propString(value)
@@ -682,6 +710,11 @@ final class IronwoodBackend {
                 } else if let img = NSImage(contentsOfFile: name) {
                     iv.image = img
                 }
+            }
+        case "image_data":
+            if let iv = view as? NSImageView, value.tag == IWPropValueTag_Bytes {
+                let data = Data(bytes: value.bytes_ptr, count: Int(value.bytes_len))
+                iv.image = NSImage(data: data)
             }
         case "value":
             if let pi = view as? NSProgressIndicator {

@@ -8,6 +8,7 @@ pub enum PropValue {
     Bool(bool),
     String(String),
     Color(u32),
+    Bytes(Vec<u8>),
     Null,
 }
 
@@ -18,6 +19,7 @@ impl fmt::Display for PropValue {
             PropValue::Bool(v) => write!(f, "{v}"),
             PropValue::String(v) => write!(f, "{v}"),
             PropValue::Color(v) => write!(f, "#{v:08x}"),
+            PropValue::Bytes(v) => write!(f, "<{} bytes>", v.len()),
             PropValue::Null => write!(f, "null"),
         }
     }

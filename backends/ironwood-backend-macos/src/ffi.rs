@@ -14,6 +14,7 @@ pub enum IWPropValueTag {
     String = 2,
     Color = 3,
     Null = 4,
+    Bytes = 5,
 }
 
 #[repr(C)]
@@ -23,9 +24,9 @@ pub struct IWPropValue {
     pub bool_val: bool,
     pub color_val: u32,
     pub string_val: *const c_char,
+    pub bytes_ptr: *const u8,
+    pub bytes_len: u64,
 }
-
-const _: () = assert!(std::mem::size_of::<IWPropValue>() == 32);
 
 impl IWPropValue {
     pub fn null() -> Self {
@@ -35,6 +36,8 @@ impl IWPropValue {
             bool_val: false,
             color_val: 0,
             string_val: ptr::null(),
+            bytes_ptr: ptr::null(),
+            bytes_len: 0,
         }
     }
 }

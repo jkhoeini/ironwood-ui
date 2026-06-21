@@ -1760,3 +1760,104 @@ fn cx_show_animated_fade_out() {
         RecordedCall::RemoveView { .. }
     )), "Should remove view on hide");
 }
+
+// ── Phase 0: RockSolid Retros Framework Features ──
+
+#[test]
+fn cx_scroll_horizontal_creates_scroll_with_horizontal_prop() {
+    let (cx, backend) = mock_cx();
+    let content = cx.text("wide content");
+    let node = cx.scroll_horizontal(content);
+
+    assert_eq!(node.tag, "scroll");
+    assert_eq!(node.children.len(), 1);
+
+    let calls = backend.calls();
+    assert!(calls.iter().any(|c| matches!(c,
+        RecordedCall::CreateView { tag, .. } if tag == "scroll"
+    )));
+    assert!(calls.iter().any(|c| matches!(c,
+        RecordedCall::SetProp { key, value, .. } if key == "horizontal_scroll" && value == "true"
+    )), "scroll_horizontal should set horizontal_scroll prop to true");
+    assert!(calls.iter().any(|c| matches!(c,
+        RecordedCall::InsertChild { .. }
+    )), "scroll_horizontal should insert child");
+}
+
+#[test]
+fn cx_canvas_creates_canvas_view() {
+    let (cx, backend) = mock_cx();
+    let content = cx.text("canvas content");
+    let node = cx.canvas(content);
+
+    assert_eq!(node.tag, "canvas");
+    assert_eq!(node.children.len(), 1);
+
+    let calls = backend.calls();
+    assert!(calls.iter().any(|c| matches!(c,
+        RecordedCall::CreateView { tag, .. } if tag == "canvas"
+    )));
+    assert!(calls.iter().any(|c| matches!(c,
+        RecordedCall::InsertChild { .. }
+    )), "canvas should insert child");
+}
+
+#[test]
+fn cx_canvas_has_flex_grow_style() {
+    let (cx, _backend) = mock_cx();
+    let content = cx.text("content");
+    let node = cx.canvas(content);
+
+    assert_eq!(node.style.flex_grow, 1.0, "canvas should have flex_grow=1.0");
+}
+
+#[test]
+fn cx_image_from_data_creates_image_view_with_bytes() {
+    let (cx, backend) = mock_cx();
+    let data = vec![0x89, 0x50, 0x4E, 0x47]; // PNG magic bytes
+    let node = cx.image_from_data(&data);
+
+    assert_eq!(node.tag, "image");
+    assert!(node.children.is_empty());
+    assert!(node.text_content.is_none());
+
+    let calls = backend.calls();
+    assert!(calls.iter().any(|c| matches!(c,
+        RecordedCall::CreateView { tag, .. } if tag == "image"
+    )));
+    assert!(calls.iter().any(|c| matches!(c,
+        RecordedCall::SetProp { key, value, .. } if key == "image_data" && value == "<4 bytes>"
+    )), "image_from_data should set image_data prop with bytes");
+}
+
+#[test]
+fn cx_image_from_data_empty_bytes() {
+    let (cx, backend) = mock_cx();
+    let data: Vec<u8> = vec![];
+    let node = cx.image_from_data(&data);
+
+    assert_eq!(node.tag, "image");
+
+    let calls = backend.calls();
+    assert!(calls.iter().any(|c| matches!(c,
+        RecordedCall::SetProp { key, value, .. } if key == "image_data" && value == "<0 bytes>"
+    )), "image_from_data should handle empty byte data");
+}
+
+#[test]
+fn cx_image_from_data_default_style() {
+    let (cx, _backend) = mock_cx();
+    let data = vec![0xFF; 100];
+    let node = cx.image_from_data(&data);
+
+    assert_eq!(
+        node.style.width,
+        ironwood_layout::val::Val::Px(24.0),
+        "image_from_data should have default 24px width"
+    );
+    assert_eq!(
+        node.style.height,
+        ironwood_layout::val::Val::Px(24.0),
+        "image_from_data should have default 24px height"
+    );
+}
