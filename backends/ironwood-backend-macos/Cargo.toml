@@ -5,7 +5,7 @@ edition = "2024"
 license = "MIT OR Apache-2.0"
 repository = "https://github.com/jkhoeini/ironwood-ui"
 description = "macOS/AppKit platform backend for Ironwood (Swift via C-ABI)"
-publish = false
+publish = true
 build = "build.rs"
 
 [[bin]]
@@ -37,12 +37,12 @@ name = "settings-macos"
 path = "src/bin/settings.rs"
 
 [dependencies]
-ironwood-ui = { path = "../../ironwood-ui" }
-ironwood-runtime = { path = "../../ironwood-runtime" }
-example-counter = { path = "../../examples/counter" }
-example-calculator = { path = "../../examples/calculator" }
-example-todo = { path = "../../examples/todo" }
-example-timer = { path = "../../examples/timer" }
-example-showcase = { path = "../../examples/showcase" }
-example-markdown-notes = { path = "../../examples/markdown-notes" }
-example-settings = { path = "../../examples/settings" }
+ironwood-ui = { version = "0.1.0", path = "../../ironwood-ui" }
+ironwood-runtime = { version = "0.1.0", path = "../../ironwood-runtime" }
+example-counter = { version = "0.1.0", path = "../../examples/counter" }
+example-calculator = { version = "0.1.0", path = "../../examples/calculator" }
+example-todo = { version = "0.1.0", path = "../../examples/todo" }
+example-timer = { version = "0.1.0", path = "../../examples/timer" }
+example-showcase = { version = "0.1.0", path = "../../examples/showcase" }
+example-markdown-notes = { version = "0.1.0", path = "../../examples/markdown-notes" }
+example-settings = { version = "0.1.0", path = "../../examples/settings" }
